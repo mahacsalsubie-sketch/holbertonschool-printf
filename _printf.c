@@ -21,6 +21,39 @@ static int print_string(char *s)
 }
 
 /**
+ * print_number - Print a signed integer
+ * @n: Integer to print
+ * Return: Number of characters or -1 on error
+ */
+static int print_number(int n)
+{
+	unsigned int num;
+	int count = 0, result;
+	char digit;
+
+	if (n < 0)
+	{
+		if (write(1, "-", 1) != 1)
+			return (-1);
+		count++;
+		num = 0U - (unsigned int)n;
+	}
+	else
+		num = (unsigned int)n;
+	if (num / 10)
+	{
+		result = print_number(num / 10);
+		if (result < 0)
+			return (-1);
+		count += result;
+	}
+	digit = '0' + num % 10;
+	if (write(1, &digit, 1) != 1)
+		return (-1);
+	return (count + 1);
+}
+
+/**
  * print_specifier - Handle a format specifier
  * @c: Format specifier
  * @args: Argument list
@@ -30,6 +63,8 @@ static int print_specifier(char c, va_list *args)
 {
 	char ch;
 
+	if (c == 'd' || c == 'i')
+		return (print_number(va_arg(*args, int)));
 	if (c == 'c')
 	{
 		ch = va_arg(*args, int);
