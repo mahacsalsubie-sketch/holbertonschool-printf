@@ -1,14 +1,14 @@
-# AI-Assisted Code Review: Analyzing Format String Parsing in C
+AI-Assisted Code Review: Analyzing Format String Parsing in C
 
-## 1. Introduction
+1. Introduction
 
 As part of the Holberton School curriculum, the printf project involves implementing a simplified version of the standard printf function in C.
 
 The implementation supports basic format specifiers such as %c, %s, %d, %i, and %%. It also involves variadic arguments, character output, error handling, and return-value accounting.
 
-The purpose of this review is to evaluate the existing implementation using artificial intelligence as a technical code reviewer, without modifying the original source code.
+The purpose of this review is to evaluate the existing implementation using artificial intelligence as a technical code reviewer, without modifying the original source code during the initial review.
 
-## 2. Focus Area
+2. Focus Area
 
 My selected focus area is Format String Parsing & Specifier Resolution.
 
@@ -18,7 +18,7 @@ I selected this area because incorrect parsing can affect output accuracy, argum
 
 The main functions related to this area are _printf and print_specifier.
 
-## 3. AI Prompt
+3. AI Prompt
 
 The exact prompt used for the AI-assisted code review was:
 
@@ -44,7 +44,7 @@ Do not rewrite, refactor, optimize, or modify the code. Do not automatically fix
 
 Your role is strictly to review and analyze the existing implementation.
 
-## 4. Summary of AI Feedback
+4. Summary of AI Feedback
 
 The implementation uses a straightforward structure in which _printf processes the format string one character at a time.
 
@@ -63,9 +63,9 @@ The main technical observations concern:
 
 The implementation is relatively simple and readable, but some behaviors require further verification.
 
-## 5. Critical Evaluation
+5. Critical Evaluation
 
-### Correct and Useful Feedback
+Correct and Useful Feedback
 
 The separation between _printf and print_specifier is appropriate for a small implementation.
 
@@ -75,7 +75,7 @@ The implementation also checks for a trailing percent sign and returns -1. This 
 
 These observations are directly supported by the source code.
 
-### Unsupported Format Specifiers
+Unsupported Format Specifiers
 
 When an unsupported specifier such as %q is encountered, the implementation prints both characters literally without consuming a variadic argument.
 
@@ -83,7 +83,7 @@ This behavior is predictable within the custom implementation. However, it shoul
 
 Its correctness must be evaluated against the original project requirements.
 
-### Superficial or Generic Feedback
+Superficial or Generic Feedback
 
 General observations about scalability and architectural complexity require additional context.
 
@@ -91,7 +91,7 @@ For example, a more advanced parsing architecture is not necessarily required wh
 
 A simple conditional structure can be appropriate for the original project scope.
 
-### Incorrect or Misleading Interpretations
+Incorrect or Misleading Interpretations
 
 I would disagree with any interpretation that treats the absence of flags, field width, precision, or length modifiers as an automatic implementation defect.
 
@@ -101,7 +101,7 @@ Similarly, the use of a simple character-based parser does not necessarily indic
 
 The implementation should be evaluated according to its actual requirements rather than the complete capabilities of the standard printf function.
 
-### Memory Safety and Undefined Behavior
+Memory Safety and Undefined Behavior
 
 The implementation uses va_arg to retrieve arguments according to the detected format specifier.
 
@@ -111,17 +111,17 @@ Incorrect arguments can therefore result in undefined behavior.
 
 The absence of dynamic memory allocation reduces certain memory-management risks, but it does not guarantee complete memory safety.
 
-### Efficiency and Error Handling
+Efficiency and Error Handling
 
 Writing individual characters through write can introduce system-call overhead.
 
 This is a reasonable efficiency concern, although its practical impact depends on the amount of output and the execution environment.
 
-The implementation generally checks for negative output results. However, some paths do not explicitly treat a zero-byte write as an error.
+The original implementation generally checks for negative output results. However, some paths do not explicitly treat a zero-byte write as an error.
 
-These observations are based on static analysis. Their runtime impact would require additional testing.
+These observations were initially based on static analysis.
 
-## 6. Reflection on AI as a Reviewer
+6. Reflection on AI as a Reviewer
 
 Artificial intelligence can help identify potential problems, explain unfamiliar programming concepts, and organize technical observations.
 
@@ -133,7 +133,7 @@ This is particularly important in low-level C programming, where memory access, 
 
 AI should support human judgment rather than replace it.
 
-## 7. Conclusion
+7. Conclusion
 
 AI-assisted code review can be a useful approach to understanding and evaluating systems code.
 
@@ -143,8 +143,52 @@ For this printf implementation, format string parsing demonstrates how a relativ
 
 AI feedback should be treated as a starting point for investigation, not as final proof of correctness.
 
-This review is based on static analysis. No source code was modified, and no runtime testing was performed as part of this review.
+The initial review was based on static analysis. Source code improvements and runtime testing were performed afterward, as described in Section 8.
 
-**AI tool used:** ChatGPT.
+8. Implementation Improvements and Testing
 
-**Project:** Holberton School — AI-Assisted Code Reviewer (printf).
+Following the AI-assisted review, I improved the output error handling by introducing a dedicated print_char helper function in _printf.c.
+
+This function checks whether each character write returns exactly one byte. It returns 1 on success and -1 otherwise.
+
+The improvement reduces code duplication and provides consistent output error handling across ordinary characters, strings, integers, and format specifiers.
+
+The original format string parsing logic and supported conversion specifiers were preserved.
+
+Compilation and Testing
+
+The updated implementation was compiled successfully in the Holberton Sandbox using GCC with the following compiler flags:
+
+* -Wall
+* -Wextra
+* -Werror
+* -pedantic
+* -std=gnu89
+
+Test Results
+
+Test	Actual Result	Status
+Character output (%c)	A	Passed
+String output (%s)	Hello	Passed
+Integer output (%d)	25	Passed
+Negative integer (%i)	-42	Passed
+Literal percent (%%)	%	Passed
+Minimum integer (INT_MIN)	-2147483648	Passed
+Unsupported specifier (%q)	%q	Passed
+Character count	6	Passed
+Trailing percent	-1	Passed
+NULL format	-1	Passed
+
+All ten checks produced the expected results.
+
+The results confirm that the tested behaviors were preserved after the improvement.
+
+Direct simulation of write failures and comprehensive runtime testing remain outside the scope of these checks.
+
+This improvement demonstrates how AI-generated feedback can be evaluated and applied without introducing unnecessary architectural complexity.
+
+⸻
+
+AI tool used: ChatGPT.
+
+Project: Holberton School — AI-Assisted Code Reviewer (printf).
