@@ -1,6 +1,18 @@
 #include "main.h"
 
 /**
+ * print_char - Print a single character
+ * @c: Character to print
+ * Return: 1 on success or -1 on error
+ */
+static int print_char(char c)
+{
+	if (write(1, &c, 1) != 1)
+		return (-1);
+	return (1);
+}
+
+/**
  * print_string - Print a string
  * @s: String to print
  * Return: Number of characters or -1 on error
@@ -13,7 +25,7 @@ static int print_string(char *s)
 		s = "(null)";
 	while (*s)
 	{
-		if (write(1, s++, 1) != 1)
+		if (print_char(*s++) == -1)
 			return (-1);
 		count++;
 	}
@@ -33,7 +45,7 @@ static int print_number(int n)
 
 	if (n < 0)
 	{
-		if (write(1, "-", 1) != 1)
+		if (print_char('-') == -1)
 			return (-1);
 		count++;
 		num = 0U - (unsigned int)n;
@@ -48,7 +60,7 @@ static int print_number(int n)
 		count += result;
 	}
 	digit = '0' + num % 10;
-	if (write(1, &digit, 1) != 1)
+	if (print_char(digit) == -1)
 		return (-1);
 	return (count + 1);
 }
@@ -61,22 +73,17 @@ static int print_number(int n)
  */
 static int print_specifier(char c, va_list *args)
 {
-	char ch;
-
 	if (c == 'd' || c == 'i')
 		return (print_number(va_arg(*args, int)));
 	if (c == 'c')
-	{
-		ch = va_arg(*args, int);
-		return (write(1, &ch, 1));
-	}
+		return (print_char(va_arg(*args, int)));
 	if (c == 's')
 		return (print_string(va_arg(*args, char *)));
 	if (c == '%')
-		return (write(1, "%", 1));
-	if (write(1, "%", 1) != 1)
+		return (print_char('%'));
+	if (print_char('%') == -1)
 		return (-1);
-	if (write(1, &c, 1) != 1)
+	if (print_char(c) == -1)
 		return (-1);
 	return (2);
 }
@@ -106,7 +113,7 @@ int _printf(const char *format, ...)
 			result = print_specifier(format[i], &args);
 		}
 		else
-			result = write(1, &format[i], 1);
+			result = print_char(format[i]);
 		if (result < 0)
 		{
 			va_end(args);
